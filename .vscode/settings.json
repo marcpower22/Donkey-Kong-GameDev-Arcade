@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "Donkey-Kong-GameDev-Arcade-.slnx"
+    "dotnet.defaultSolution": "Donkey-Kong-GameDev-Arcade.slnx"
 }
