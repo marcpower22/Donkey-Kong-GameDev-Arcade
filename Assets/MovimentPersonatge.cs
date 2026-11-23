@@ -1,77 +1,51 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 
+[RequireComponent(typeof(Rigidbody2D), typeof(CapsuleCollider2D))]
 public class MovimentPersonatge : MonoBehaviour
 {
-    public Rigidbody2D rb;
-    public CapsuleCollider2D Collider;
-    int velocityX = 0;
-    void Start()
+    [SerializeField] private float speed = 8f;
+    [SerializeField] private float jumpForce = 8f;
+    [SerializeField] private LayerMask groundLayer;
+
+    private Rigidbody2D rb;
+    private CapsuleCollider2D capsuleCollider;
+    private float velocityX;
+    private bool jumpRequested;
+
+    void Awake()
     {
         rb = GetComponent<Rigidbody2D>();
+        capsuleCollider = GetComponent<CapsuleCollider2D>();
+
+        // Fallback if groundLayer is not assigned in the Inspector
+        if (groundLayer == 0)
+        {
+            groundLayer = LayerMask.GetMask("Ground");
+        }
     }
 
-    // Update is called once per frame
     void Update()
     {
-        // S'han de cambiar els números per les variables de moviment
-        // if(!(Input.GetKey(KeyCode.RightArrow) || Input.GetKey(KeyCode.LeftArrow))) només hauria de canviar la variable al premer la tecla o soltar-la
-        if (Collider.IsTouchingLayers(LayerMask.GetMask("Ground"))){
-            if (Input.GetKey(KeyCode.RightArrow))
-            {
-                velocityX = 1; // Canviar les variables per un metode més eficient que no entri a memoria
-            }
-            else if (Input.GetKey(KeyCode.LeftArrow))
-            {
-                velocityX = -1;
-            }
-            else if (!Input.anyKey) 
-            {
-                velocityX = 0;
-            }
-            
-            if (Input.GetKey(KeyCode.Space)) 
-            {
-                rb.linearVelocity = new Vector2(rb.linearVelocityX, 8);
-            }
-        }
-        /*
-        if (Input.GetButton("Up")) //revisar possibles problemes amb Jump
+        if(capsuleCollider.IsTouchingLayers(groundLayer)){
+        velocityX = Input.GetAxisRaw("Horizontal") * speed;
+
+        if (Input.GetKeyDown(KeyCode.Space))
         {
-            //mirar si hi ha escalera
-            //desactivar gravetat
-            rb.linearVelocity = new Vector2(0, 1);
+            jumpRequested = true;
         }
-        */
+        }
     }
-    
+
     void FixedUpdate()
     {
-        // S'han de cambiar els números per les variables de moviment
-        rb.linearVelocity = new Vector2(8 * velocityX, rb.linearVelocityY);
-        /*
-        if (Input.GetButton("Up")) //revisar possibles problemes amb Jump
+        float velocityY = rb.linearVelocity.y;
+
+        if (jumpRequested)
         {
-            //mirar si hi ha escalera
-            //desactivar gravetat
-            rb.linearVelocity = new Vector2(0, 1);
+            velocityY = jumpForce;
+            jumpRequested = false;
         }
-        */
+
+        rb.linearVelocity = new Vector2(velocityX, velocityY);
     }
-    
-    
-    /*
-    public void right()
-    {
-        rb.linearVelocity = new Vector2(8, 0);
-    }
-    public void left()
-    {
-        rb.linearVelocity = new Vector2(-8, 0);
-    }
-    public void jump()
-    {
-        rb.linearVelocity = new Vector2(0, 12);
-    }
-    */
 }
